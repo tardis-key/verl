@@ -470,8 +470,6 @@ class MegatronEngine(BaseEngine):
             use_distributed_optimizer=self.engine_config.use_distributed_optimizer,
             use_layer_wise_distributed_optimizer=layer_wise_muon,
             use_megatron_fsdp=self.engine_config.use_megatron_fsdp,
-            freeze_vision_tower=self.engine_config.freeze_vision_tower,
-            freeze_vision_aligner=self.engine_config.freeze_vision_aligner,
         )
         override_ddp_config = self._resolve_override_ddp_config()
 

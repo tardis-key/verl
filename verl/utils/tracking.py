@@ -264,10 +264,11 @@ class RLInsightLogger:
     def log(cls, data, step):
         if not cls.enabled():
             return
-        if not cls._init_done:
-            cls._get_rl_insight().init()
-            cls._init_done = True
-        metric_gauge = cls._get_rl_insight().metric_gauge
+        module = cls._get_rl_insight()
+        metric_gauge = module.metric_gauge
+        metric_log = getattr(module, "metric_log", None)
+        if not callable(metric_log):
+            metric_log = None
 
         for key, value in data.items():
             try:
@@ -275,6 +276,9 @@ class RLInsightLogger:
             except (TypeError, ValueError):
                 continue
             metric_gauge(str(key).replace("/", "_"), scalar)
+            if metric_log is not None:
+                # Tempo-backed training panels filter on metric_log spans.
+                metric_log(str(key), scalar, step=int(step))
 
     @classmethod
     def finish(cls):
